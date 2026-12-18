@@ -17,7 +17,7 @@ Agents (1 par parking) --UDP : états / TCP : événements--> Serveur <--RMI--> 
 | `src/server` | Réception UDP et TCP | Réservations, historique | Surveillance, alertes, connexion, statistiques, CSV |
 | `src/client` | Tableau de bord, recherche | Réservations, historique | Connexion, alertes, statistiques |
 
-Communs aux trois : les autres classes de `src/common`, `config` (configuration du serveur et des agents) et `docs` (sujet, rôles, documentation).
+Communs aux trois : les autres classes de `src/common`, `config` (configuration) et `docs` (sujet, rôles, documentation).
 
 Détail des rôles : [docs/roles.md](docs/roles.md)
 
@@ -37,7 +37,6 @@ Chaque commande dans son propre terminal, le serveur en premier :
 
 ```
 java -cp out server.ServerMain
-java -cp out agent.AgentMain config/agent1.properties
-java -cp out agent.AgentMain config/agent2.properties
+java -cp out agent.AgentMain
 java -cp out client.ClientMain
 ```
