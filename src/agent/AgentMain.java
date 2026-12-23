@@ -1,12 +1,16 @@
 package agent;
 
 import common.AppConfig;
-import common.ParkingState;
 
-// demmarre un agent
+import java.io.ObjectInputFilter.Config;
+import java.net.InetAddress;
+
+import agent.ParkingSimulator;
+
+// Demarre un agent 
 
 public class AgentMain {
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) throws Exception {
         String chemin = args.length > 0 ? args[0] : "config/agent.properties";
         AppConfig config = new AppConfig(chemin);
 
@@ -16,15 +20,14 @@ public class AgentMain {
                 config.getInt("parking.places", 100),
                 config.getInt("simulation.intervalle", 700));
 
-        Thread threadSimulation = new Thread(simulateur, "simulation");
-        threadSimulation.start();
+        UdpSender envoiUdp = new UdpSender(
+                simulateur,
+                InetAddress.getByName(config.getString("server.host", "localhost")),
+                config.getInt("serveur.udp.port", 9876),
+                config.getInt("envoi.intervalle", 2) * 1000);
 
-        // affichage temporaire
-        while (true) {
-            ParkingState etat = simulateur.getEtat();
-            System.out.println(etat.getParkingId() + " : " + etat.getOccupiedPlaces() + "/" + etat.getTotalPlaces()
-                    + " occupees, " + etat.getAvailablePlaces() + "libres");
-            Thread.sleep(2000);
-        }
+        new Thread(simulateur, "simulation").start();
+        new Thread(envoiUdp, "envoi-udp").start();
+
     }
 }
