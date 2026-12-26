@@ -7,8 +7,6 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 // recoit les etats des agents en UDP et met a jour le registre
 public class UdpReceiver implements Runnable {
@@ -47,24 +45,15 @@ public class UdpReceiver implements Runnable {
     }
 
     static ParkingState depuisJson(String json) {
-        String id = extraire(json, "\"parkingId\":\"([^\"]+)\"");
-        String localisation = extraire(json, "\"localisation\":\"([^\"]*)\"");
-        int total = Integer.parseInt(extraire(json, "\"totalPlaces\":(\\d+)"));
-        int occupees = Integer.parseInt(extraire(json, "\"occupiedPlaces\":(\\d+)"));
+        String id = JsonUtil.extraireString(json, "parkingId");
+        String localisation = JsonUtil.extraireString(json, "localisation");
+        int total = JsonUtil.extraireInt(json, "totalPlaces");
+        int occupees = JsonUtil.extraireInt(json, "occupiedPlaces");
 
         if (occupees > total) {
             throw new IllegalArgumentException("places incoherentes : " + occupees + "/" + total);
         }
         // heure du serveur, pas celle de l'agent
         return new ParkingState(id, localisation, total, occupees, LocalDateTime.now());
-    }
-
-    // renvoie la partie entre parentheses de l'expression reguliere
-    private static String extraire(String json, String regex) {
-        Matcher m = Pattern.compile(regex).matcher(json);
-        if (!m.find()) {
-            throw new IllegalArgumentException("champ manquant dans " + json);
-        }
-        return m.group(1);
     }
 }

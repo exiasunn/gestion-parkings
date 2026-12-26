@@ -13,14 +13,12 @@ public class ServerMain {
     	
         ParkingRegistry registry = new ParkingRegistry();
         Historique historique = new Historique();
-        // TODO A : recepteur UDP, serveur TCP, ParkingService
-        // TODO B : ReservationService
         // TODO C : thread de surveillance, AdminService
 
         //Partie B: Serveur TCP + RMI
         //Démarrer le récepteur TCP dans un thread daemon
         int tcpPort = config.getInt("tcp.port", 9877);
-        Thread tcpThread = new Thread(new TCPReceiver(tcpPort, registry, historique), "tcp-receiver");
+        Thread tcpThread = new Thread(new TCPReceiver(tcpPort, historique), "tcp-receiver");
         tcpThread.setDaemon(true);
         tcpThread.start();
         
@@ -42,6 +40,6 @@ public class ServerMain {
         System.out.println("RMI - ReservationService enregistré sur le port " + rmiPort);
         
         
-        System.out.println("Serveur : structure en place, rien n'est encore implemente.");
+        System.out.println("Serveur : pret.");
     }
 }
