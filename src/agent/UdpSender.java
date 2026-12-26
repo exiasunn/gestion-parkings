@@ -17,12 +17,18 @@ public class UdpSender implements Runnable {
     private final InetAddress adresseServeur;
     private final int portServeur;
     private final int intervalleMs;
+    // panne simulee : aucun envoi pendant panneDureeMs, une fois panneApresMs ecoulees (0 = pas de panne)
+    private final long panneApresMs;
+    private final long panneDureeMs;
 
-    public UdpSender(ParkingSimulator simulateur, InetAddress adresseServeur, int portServeur, int intervalleMs) {
+    public UdpSender(ParkingSimulator simulateur, InetAddress adresseServeur, int portServeur, int intervalleMs,
+                     long panneApresMs, long panneDureeMs) {
         this.simulateur = simulateur;
         this.adresseServeur = adresseServeur;
         this.portServeur = portServeur;
         this.intervalleMs = intervalleMs;
+        this.panneApresMs = panneApresMs;
+        this.panneDureeMs = panneDureeMs;
     }
 
     // Construit le json a la main + localisation
@@ -39,7 +45,17 @@ public class UdpSender implements Runnable {
     @Override
     public void run() {
         try (DatagramSocket socket = new DatagramSocket()) {
+            long debut = System.nanoTime();
+            boolean panneFaite = panneApresMs <= 0 || panneDureeMs <= 0;
+
             while (!Thread.currentThread().isInterrupted()) {
+                if (!panneFaite && (System.nanoTime() - debut) / 1_000_000 >= panneApresMs) {
+                    panneFaite = true;
+                    System.out.println("[UDP] panne simulee pendant " + panneDureeMs / 1000 + " s");
+                    Thread.sleep(panneDureeMs);
+                    System.out.println("[UDP] fin de la panne");
+                }
+
                 String json = versJson(simulateur.getEtat());
                 byte[] donnees = json.getBytes(StandardCharsets.UTF_8);
 

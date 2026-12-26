@@ -1,8 +1,11 @@
 package agent;
 
 import common.ParkingState;
+import common.TcpEventMessage;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Random;
+import java.util.concurrent.BlockingQueue;
 
 // simulation de capteurs 
 //
@@ -11,15 +14,21 @@ public class ParkingSimulator implements Runnable {
     private final String localisation;
     private final int totalPlaces;
     private final int intervalleMs;
+    private final BlockingQueue<TcpEventMessage> evenements;
     private final Random random = new Random();
     private int occupiedPlaces;
 
-    public ParkingSimulator(String parkingId, String localisation, int totalPlaces, int intervalleMs) {
+    public ParkingSimulator(String parkingId, String localisation, int totalPlaces, int intervalleMs,
+                            BlockingQueue<TcpEventMessage> evenements) {
         this.parkingId = parkingId;
         this.localisation = localisation;
         this.totalPlaces = totalPlaces;
         this.intervalleMs = intervalleMs;
+        this.evenements = evenements;
         this.occupiedPlaces = random.nextInt(totalPlaces + 1);
+        if (occupiedPlaces == totalPlaces) {
+            signalerComplet();
+        }
     }
 
     // etat actuel lu par le thread d'envoi
@@ -31,8 +40,35 @@ public class ParkingSimulator implements Runnable {
         boolean entree = random.nextInt(100) < 55;
         if (entree && occupiedPlaces < totalPlaces) {
             occupiedPlaces++;
+            if (occupiedPlaces == totalPlaces) {
+                signalerComplet();
+            }
         } else if (!entree && occupiedPlaces > 0) {
+            if (occupiedPlaces == totalPlaces) {
+                signaler("LIBERATION", "Une place s'est liberee");
+            }
             occupiedPlaces--;
+        }
+
+        // evenement rare : capteur defaillant
+        if (random.nextInt(200) == 0) {
+            signaler("ANOMALIE", "Capteur defaillant place " + (random.nextInt(totalPlaces) + 1));
+        }
+    }
+
+    private void signalerComplet() {
+        signaler("COMPLET", "Les " + totalPlaces + " places sont occupees");
+    }
+
+    // offer ne bloque jamais la simulation, meme si le serveur est absent
+    private void signaler(String type, String details) {
+        TcpEventMessage msg = new TcpEventMessage();
+        msg.parkingId = parkingId;
+        msg.type = type;
+        msg.details = details;
+        msg.timestamp = DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(LocalDateTime.now().withNano(0));
+        if (!evenements.offer(msg)) {
+            System.err.println("[TCP] file pleine, evenement perdu : " + type);
         }
     }
 
