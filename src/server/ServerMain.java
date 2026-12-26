@@ -38,6 +38,10 @@ public class ServerMain {
         ReservationServiceImpl reservationService = new ReservationServiceImpl(registry, historique);
         rmiRegistry.rebind("ReservationService", reservationService);
         System.out.println("RMI - ReservationService enregistré sur le port " + rmiPort);
+
+        //Partie A: consultation et recherche des parkings
+        rmiRegistry.rebind("ParkingService", new ParkingServiceImpl(registry));
+        System.out.println("RMI - ParkingService enregistré sur le port " + rmiPort);
         
         
         System.out.println("Serveur : pret.");
