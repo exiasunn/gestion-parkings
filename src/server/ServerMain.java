@@ -24,6 +24,12 @@ public class ServerMain {
         tcpThread.setDaemon(true);
         tcpThread.start();
         
+        //Partie A: recepteur UDP
+        int udpPort = config.getInt("udp.port", 9876);
+        Thread udpThread = new Thread(new UdpReceiver(udpPort, registry), "udp-receiver");
+        udpThread.setDaemon(true);
+        udpThread.start();
+
         //créer le registre RMI
         //LocateRegistry.createRegistry() : démarre rmiregistry en interne (service de noms)
         int rmiPort = config.getInt("rmi.port", 1099);
