@@ -1,12 +1,13 @@
 package server;
 
 import java.time.LocalDateTime;
-import common.ParkingState;
-import common.Alert;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
+
+import common.ParkingState;
+import common.Alert;
 
 // thread de surveillance periodique (C)
 public class Surveillance implements Runnable{
@@ -37,7 +38,7 @@ public class Surveillance implements Runnable{
     // synchronized : un seul thread a la fois touche la liste 
     private synchronized void ajouterAlerte(String parkingId, String message){
         alertes.add(new Alert(LocalDateTime.now(), parkingId, message));
-        System.out.println("[ALERTE]" + parkingId + " : " + message);
+        System.out.println("[ALERTE] " + parkingId + " : " + message);
     }
 
     // synchronized

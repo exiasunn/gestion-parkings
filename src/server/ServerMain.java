@@ -49,6 +49,11 @@ public class ServerMain {
         rmiRegistry.rebind("ParkingService", new ParkingServiceImpl(registry));
         System.out.println("RMI - ParkingService enregistré sur le port " + rmiPort);
         
+        // Partie C : service RMI d'administration
+        AdminServiceImpl adminService = new AdminServiceImpl(registry, surveillance);
+        rmiRegistry.rebind("AdminService", adminService);
+        System.out.println("RMI - AdminService enregistré sur le port "+ rmiPort);
+
         
         System.out.println("Serveur : pret.");
     }
