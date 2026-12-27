@@ -14,13 +14,10 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.BorderFactory;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 
 import common.AdminService;
 import common.Role;
-import java.rmi.registry.LocateRegistry;
 
 // ecran de connexion (C)
 public class FenetreConnexion extends JFrame{
@@ -65,9 +62,10 @@ public class FenetreConnexion extends JFrame{
         try {
             Role role = admin.login(utilisateur, motDePasse);
             if (role == null) {
-                message.setText("Idenfiants incorrects");
+                message.setText("Identifiants incorrects");
             } else {
-                message.setText("Connecte : " + role);
+                new FenetrePrincipale(admin, role).setVisible(true);
+                dispose();
             }
         } catch(RemoteException e) {
             message.setText("Serveur injoignable");
@@ -78,6 +76,8 @@ public class FenetreConnexion extends JFrame{
     public static void main(String[] args) throws Exception {
         Registry registry = LocateRegistry.getRegistry("localhost", 1099);
         AdminService admin = (AdminService) registry.lookup("AdminService");
-        new FenetreConnexion(admin).setVisible(true);
+
+        SwingUtilities.invokeLater(() -> new FenetreConnexion(admin).setVisible(true));
     }
+
 }
