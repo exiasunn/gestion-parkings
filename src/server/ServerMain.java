@@ -1,10 +1,9 @@
 package server;
 
+import common.AppConfig;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
-
-import common.AppConfig;
 
 /** Demarre le serveur central. Lancement : java -cp out server.ServerMain */
 public class ServerMain {
@@ -13,7 +12,14 @@ public class ServerMain {
     	
         ParkingRegistry registry = new ParkingRegistry();
         Historique historique = new Historique();
-        // TODO C : thread de surveillance, AdminService
+
+        // Partie C : thread de surveillance, AdminService
+        int delai = config.getInt("inactivite.delai", 10); // valeure de config/server.properties
+        int seuil = config.getInt("alerte.seuil", 90);
+        Surveillance surveillance = new Surveillance(registry, delai, seuil);
+        Thread surveillanceThread = new Thread(surveillance, "surveillance");
+        surveillanceThread.setDaemon(true);
+        surveillanceThread.start();
 
         //Partie B: Serveur TCP + RMI
         //Démarrer le récepteur TCP dans un thread daemon
