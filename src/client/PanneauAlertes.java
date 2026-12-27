@@ -71,15 +71,19 @@ public class PanneauAlertes extends JPanel implements Runnable {
         }
     }
 
-    // temporaire test panneau seul (ClientMain l'ajouetra dans un onglet)
-       public static void main(String[] args) throws Exception {
+     //temporaire
+    public static void main(String[] args) throws Exception {
         Registry registry = LocateRegistry.getRegistry("localhost", 1099);
-        AdminService admin = (AdminService) registry.lookup("AdminService");
+        AdminService admin = (AdminService) registry.lookup("AdminService"); // appel reseau : dans main
 
-        JFrame fenetre = new JFrame("Alertes");
-        fenetre.add(new PanneauAlertes(admin));
-        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        fenetre.pack();
-        fenetre.setVisible(true);
+        // l'interface : construite dans le thread Swing
+        SwingUtilities.invokeLater(() -> {
+            JFrame fenetre = new JFrame("Alertes");
+            fenetre.add(new PanneauAlertes(admin));
+            fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            fenetre.pack();
+            fenetre.setLocationRelativeTo(null);
+            fenetre.setVisible(true);
+        });
     }
 }
