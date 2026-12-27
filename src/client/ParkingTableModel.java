@@ -23,6 +23,8 @@ public class ParkingTableModel extends AbstractTableModel {
         fireTableDataChanged(); // previent la JTable, qui se redessine
     }
 
+    public ParkingState getParking(int ligne) { return parkings.get(ligne); }
+
     @Override
     public int getRowCount() { return parkings.size(); }
 
