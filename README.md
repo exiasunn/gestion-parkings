@@ -2,7 +2,7 @@
 
 Projet de multi-threading et programmation réseaux. Sujet : [docs/sujet.pdf](docs/sujet.pdf)
 
-> État : structure en place, les fonctionnalités restent à développer.
+> État : serveur, agents et onglets Parkings, Alertes et Statistiques en place. Reste l'onglet Réservations.
 
 ## Architecture
 
@@ -38,5 +38,21 @@ Chaque commande dans son propre terminal, le serveur en premier :
 ```
 java -cp out server.ServerMain
 java -cp out agent.AgentMain
-java -cp out client.ClientMain
+java -cp out client.FenetreConnexion
 ```
+
+Comptes : `admin` / `admin` (tous les onglets) ou `user` / `user`.
+
+### Plusieurs agents
+
+Sous Linux, macOS ou Git Bash, `./lancer-agents.sh` lance les 3 agents de la démo (`Ctrl+C` les arrête tous). Sinon, un terminal par agent :
+
+```
+java -cp out agent.AgentMain config/agent.properties
+java -cp out agent.AgentMain config/agent2.properties
+java -cp out agent.AgentMain config/agent3.properties
+```
+
+Chaque agent doit avoir un `parking.id` différent, sinon ils écrasent la même ligne.
+
+Scénario de démo : [docs/demo.md](docs/demo.md)
