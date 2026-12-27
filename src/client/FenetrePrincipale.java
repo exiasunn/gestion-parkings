@@ -6,17 +6,20 @@ import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
 
 import common.AdminService;
+import common.ParkingService;
 import common.Role;
 
 // fenetre principale : un onglet par partie (A, B, C)
 public class FenetrePrincipale extends JFrame{
-    public FenetrePrincipale(AdminService admin, Role role) {
+    public FenetrePrincipale(AdminService admin, ParkingService parkings, Role role) {
         super("Gestion des parkings - " + role);
 
         JTabbedPane onglets = new JTabbedPane();
 
-        //TODO : A et B
-        onglets.addTab("Parkings", new JLabel("Onglet de A : a venir", SwingConstants.CENTER));
+        //Partie A : tableau de bord
+        onglets.addTab("Parkings", new DashboardPanel(parkings));
+
+        //TODO : B
         onglets.addTab("Reservations", new JLabel("Onglet de B : a venir", SwingConstants.CENTER));
 
         //Partie C : admin seulement

@@ -17,18 +17,21 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 import common.AdminService;
+import common.ParkingService;
 import common.Role;
 
 // ecran de connexion (C)
 public class FenetreConnexion extends JFrame{
     private final AdminService admin;
+    private final ParkingService parkings; // transmis a la fenetre principale
     private final JTextField champUtilisateur = new JTextField(15);
     private final JPasswordField champMotDePasse = new JPasswordField(15);
     private final JLabel message = new JLabel (" ");
 
-     public FenetreConnexion(AdminService admin) {
+     public FenetreConnexion(AdminService admin, ParkingService parkings) {
         super("Connexion");
         this.admin = admin;
+        this.parkings = parkings;
 
         // libelles + champs : une grille de 2 lignes, 2 colonnes
         JPanel formulaire = new JPanel(new GridLayout(2, 2, 5, 5));
@@ -64,7 +67,7 @@ public class FenetreConnexion extends JFrame{
             if (role == null) {
                 message.setText("Identifiants incorrects");
             } else {
-                new FenetrePrincipale(admin, role).setVisible(true);
+                new FenetrePrincipale(admin, parkings, role).setVisible(true);
                 dispose();
             }
         } catch(RemoteException e) {
@@ -76,8 +79,9 @@ public class FenetreConnexion extends JFrame{
     public static void main(String[] args) throws Exception {
         Registry registry = LocateRegistry.getRegistry("localhost", 1099);
         AdminService admin = (AdminService) registry.lookup("AdminService");
+        ParkingService parkings = (ParkingService) registry.lookup("ParkingService");
 
-        SwingUtilities.invokeLater(() -> new FenetreConnexion(admin).setVisible(true));
+        SwingUtilities.invokeLater(() -> new FenetreConnexion(admin, parkings).setVisible(true));
     }
 
 }
