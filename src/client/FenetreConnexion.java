@@ -7,6 +7,7 @@ import java.rmi.registry.Registry;
 import java.awt.BorderLayout;
 
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -33,6 +34,10 @@ public class FenetreConnexion extends JFrame{
         this.admin = admin;
         this.parkings = parkings;
 
+        // logo : chemin relatif, lancer le client depuis la racine du projet
+        setIconImage(new ImageIcon("images/icone.png").getImage());
+        JLabel logo = new JLabel(new ImageIcon("images/logo.png"));
+
         // libelles + champs : une grille de 2 lignes, 2 colonnes
         JPanel formulaire = new JPanel(new GridLayout(2, 2, 5, 5));
         formulaire.add(new JLabel("Utilisateur :", SwingConstants.RIGHT));
@@ -49,9 +54,12 @@ public class FenetreConnexion extends JFrame{
         // assemblage, avec une marge de 10 px tout autour
         JPanel contenu = new JPanel(new BorderLayout(5, 5));
         contenu.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        contenu.add(formulaire, BorderLayout.NORTH);
-        contenu.add(panneauBouton, BorderLayout.CENTER);
-        contenu.add(message, BorderLayout.SOUTH);
+        contenu.add(logo, BorderLayout.NORTH);
+        contenu.add(formulaire, BorderLayout.CENTER);
+        JPanel bas = new JPanel(new BorderLayout());
+        bas.add(panneauBouton, BorderLayout.CENTER);
+        bas.add(message, BorderLayout.SOUTH);
+        contenu.add(bas, BorderLayout.SOUTH);
         add(contenu);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

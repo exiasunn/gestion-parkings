@@ -2,6 +2,7 @@ package client;
 
 import java.rmi.registry.LocateRegistry;
 
+import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JTabbedPane;
@@ -16,6 +17,7 @@ import common.Role;
 public class FenetrePrincipale extends JFrame{
     public FenetrePrincipale(AdminService admin, ParkingService parkings, Role role, String utilisateur) {
         super("Gestion des parkings - " + role);
+        setIconImage(new ImageIcon("images/icone.png").getImage());
 
         JTabbedPane onglets = new JTabbedPane();
 
