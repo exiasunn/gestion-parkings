@@ -29,14 +29,7 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
 
     @Override
     public Role login(String utilisateur, String motDePasse) throws RemoteException {
-        // deux comptes ecrits en dur (authentification simple)
-        if("admin".equals(utilisateur) && "admin".equals(motDePasse)) {
-            return Role.ADMINISTRATEUR;
-        }
-        if("user".equals(utilisateur) && "user".equals(motDePasse)) {
-            return Role.UTILISATEUR;
-        }
-        return null; // authentification echouee
+        return Comptes.connecter(utilisateur, motDePasse); // null : authentification echouee
     }
 
     @Override

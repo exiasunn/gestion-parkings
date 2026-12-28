@@ -12,10 +12,12 @@ import java.time.LocalDateTime;
 public class UdpReceiver implements Runnable {
     private final int port;
     private final ParkingRegistry registry;
+    private final Historique historique;
 
-    public UdpReceiver(int port, ParkingRegistry registry) {
+    public UdpReceiver(int port, ParkingRegistry registry, Historique historique) {
         this.port = port;
         this.registry = registry;
+        this.historique = historique;
     }
 
     @Override
@@ -31,6 +33,7 @@ public class UdpReceiver implements Runnable {
                 String json = new String(paquet.getData(), 0, paquet.getLength(), StandardCharsets.UTF_8);
                 try {
                     ParkingState etat = depuisJson(json);
+                    noterMouvements(registry.get(etat.getParkingId()), etat);
                     registry.mettreAJour(etat);
                     System.out.println("[UDP] recu : " + etat.getParkingId() + " "
                             + etat.getOccupiedPlaces() + "/" + etat.getTotalPlaces());
@@ -44,16 +47,37 @@ public class UdpReceiver implements Runnable {
         }
     }
 
+    // compare les compteurs cumules avec ceux du message precedent
+    private void noterMouvements(ParkingState avant, ParkingState apres) {
+        if (avant == null) {
+            return; // premier message : rien a comparer
+        }
+        int entrees = apres.getEntrees() - avant.getEntrees();
+        int sorties = apres.getSorties() - avant.getSorties();
+        if (entrees < 0 || sorties < 0) {
+            return; // l'agent a redemarre, ses compteurs sont repartis de zero
+        }
+        String occupation = " (" + apres.getOccupiedPlaces() + "/" + apres.getTotalPlaces() + " occupees)";
+        if (entrees > 0) {
+            historique.ajouter(apres.getParkingId(), "ENTREE", entrees + " vehicule(s)" + occupation);
+        }
+        if (sorties > 0) {
+            historique.ajouter(apres.getParkingId(), "SORTIE", sorties + " vehicule(s)" + occupation);
+        }
+    }
+
     static ParkingState depuisJson(String json) {
         String id = JsonUtil.extraireString(json, "parkingId");
         String localisation = JsonUtil.extraireString(json, "localisation");
         int total = JsonUtil.extraireInt(json, "totalPlaces");
         int occupees = JsonUtil.extraireInt(json, "occupiedPlaces");
+        int entrees = JsonUtil.extraireInt(json, "entrees");
+        int sorties = JsonUtil.extraireInt(json, "sorties");
 
         if (occupees > total) {
             throw new IllegalArgumentException("places incoherentes : " + occupees + "/" + total);
         }
         // heure du serveur, pas celle de l'agent
-        return new ParkingState(id, localisation, total, occupees, LocalDateTime.now());
+        return new ParkingState(id, localisation, total, occupees, entrees, sorties, LocalDateTime.now());
     }
 }

@@ -69,28 +69,35 @@ public class ReservationServiceImpl extends UnicastRemoteObject implements Reser
 	}
 	
 	@Override
-	public boolean annuler(int reservationId) throws RemoteException {
+	public boolean annuler(int reservationId, String utilisateur) throws RemoteException {
 		//synchronized pour cohérence entre les deux Maps
 		synchronized (reservationsParPlace) {
-			Reservation r = reservationsParId.remove(reservationId);
-			if (r==null) return false;
+			Reservation r = reservationsParId.get(reservationId);
+			if (r==null || !peutModifier(r, utilisateur)) return false;
+			reservationsParId.remove(reservationId);
 			String cle = r.parkingId() + "-" + r.numeroPlace();
 			reservationsParPlace.remove(cle);
-			historique.ajouter(r.parkingId(), "ANNULATION", "Reservation id=" + reservationId + " annulée par " + r.utilisateur());
+			historique.ajouter(r.parkingId(), "ANNULATION", "Reservation id=" + reservationId + " annulée par " + utilisateur);
 			return true;
 		}
 	}
 	
 	@Override
-	public boolean liberer(String parkingId, int numeroPlace) throws RemoteException {
+	public boolean liberer(String parkingId, int numeroPlace, String utilisateur) throws RemoteException {
 		String cle = parkingId + "-" + numeroPlace;
 		synchronized (reservationsParPlace) {
-			Reservation r = reservationsParPlace.remove(cle);
-			if (r==null) return false;
+			Reservation r = reservationsParPlace.get(cle);
+			if (r==null || !peutModifier(r, utilisateur)) return false;
+			reservationsParPlace.remove(cle);
 			reservationsParId.remove(r.id());
-			historique.ajouter(parkingId, "LIBERATION", "Place " + numeroPlace + " liberée");
+			historique.ajouter(parkingId, "PLACE_LIBEREE", "Place " + numeroPlace + " liberée par " + utilisateur);
 			return true;
 		}
+	}
+	
+	//seul le propriétaire ou un administrateur peut annuler ou libérer
+	private static boolean peutModifier(Reservation r, String utilisateur) {
+		return r.utilisateur().equals(utilisateur) || Comptes.estAdministrateur(utilisateur);
 	}
 	
 	@Override

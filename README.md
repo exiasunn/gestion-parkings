@@ -2,7 +2,15 @@
 
 Projet de multi-threading et programmation réseaux. Sujet : [docs/sujet.pdf](docs/sujet.pdf)
 
-> État : serveur, agents et onglets Parkings, Alertes et Statistiques en place. Reste l'onglet Réservations.
+> État : toutes les fonctionnalités demandées sont en place.
+
+| Document | Contenu |
+| --- | --- |
+| [Rapport technique](docs/rapport.pdf) | Architecture, diagrammes UML, protocoles, threads |
+| [Guide](docs/guide.md) | Installation, configuration, utilisation, problèmes fréquents |
+| [Scénarios de tests](docs/tests.md) | 14 scénarios et leurs résultats |
+| [Démo](docs/demo.md) | Déroulé de la démonstration |
+| [Présentation](docs/presentation.html) | Diapositives, à ouvrir dans un navigateur |
 
 ## Architecture
 
@@ -25,7 +33,7 @@ Détail des rôles : [docs/roles.md](docs/roles.md)
 
 ## Installation
 
-Il faut Java 21. Compiler depuis la racine du projet :
+Il faut Java 21 ou plus récent. Compiler depuis la racine du projet :
 
 ```
 javac -encoding UTF-8 -d out src/*/*.java
@@ -38,10 +46,10 @@ Chaque commande dans son propre terminal, le serveur en premier :
 ```
 java -cp out server.ServerMain
 java -cp out agent.AgentMain
-java -cp out client.FenetreConnexion
+java -cp out client.ClientMain
 ```
 
-Comptes : `admin` / `admin` (tous les onglets) ou `user` / `user`.
+Comptes : `admin` / `admin` (tous les onglets) ou `user` / `user` (Parkings et Reservations).
 
 ### Plusieurs agents
 
@@ -55,4 +63,11 @@ java -cp out agent.AgentMain config/agent3.properties
 
 Chaque agent doit avoir un `parking.id` différent, sinon ils écrasent la même ligne.
 
-Scénario de démo : [docs/demo.md](docs/demo.md)
+## Tests
+
+Avec le serveur et au moins un agent lancés :
+
+```
+java -cp out client.TestReservations
+java -cp out client.TestConcurrence
+```

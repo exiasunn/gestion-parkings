@@ -28,6 +28,9 @@ public class PanneauReservations extends JPanel {
 	private final DefaultTableModel modeleHistorique = modele("Date", "Parking", "Type", "Description");
     private final JTable tableReservations = new JTable(modeleReservations);
     private final JLabel message = new JLabel(" ");
+    private final JComboBox<String> choixHistorique =
+            new JComboBox<>(new String[] {"TOUT", "RESERVATIONS", "MOUVEMENTS", "EVENEMENTS"});
+    private static final int LIGNES_MAX = 500; // lignes d'historique affichees
 
     // donnees lues en un seul passage dans le thread de fond
     private record Donnees(List<ParkingState> parkings, List<Reservation> reservations,
@@ -56,13 +59,25 @@ public class PanneauReservations extends JPanel {
         tableReservations.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         JPanel centre = new JPanel(new GridLayout(2, 1, 5, 5));
         centre.add(defilement(tableReservations, "Reservations actives"));
-        centre.add(defilement(new JTable(modeleHistorique), "Historique"));
+        JTable tableHistorique = new JTable(modeleHistorique);
+        int[] largeurs = {140, 90, 100, 350};
+        for (int i = 0; i < largeurs.length; i++) {
+            tableHistorique.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
+        }
+        JPanel filtre = new JPanel();
+        filtre.add(new JLabel("Afficher :"));
+        filtre.add(choixHistorique);
+        JPanel bas = new JPanel(new BorderLayout());
+        bas.add(filtre, BorderLayout.NORTH);
+        bas.add(defilement(tableHistorique, "Historique"), BorderLayout.CENTER);
+        centre.add(bas);
         add(centre, BorderLayout.CENTER);
         add(message, BorderLayout.SOUTH);
 
         reserver.addActionListener(e -> reserver());
         annuler.addActionListener(e -> surSelection(false));
         liberer.addActionListener(e -> surSelection(true));
+        choixHistorique.addActionListener(e -> actualiser());
 
         actualiser();
         new Timer(2000, e -> actualiser()).start();
@@ -99,7 +114,7 @@ public class PanneauReservations extends JPanel {
             message.setText("Cette reservation n'est pas la votre");
             return;
         }
-        enArrierePlan(() -> liberation ? service.liberer(parking, place) : service.annuler(id), ok -> {
+        enArrierePlan(() -> liberation ? service.liberer(parking, place, utilisateur) : service.annuler(id, utilisateur), ok -> {
             message.setText(!ok ? "Reservation introuvable"
                     : liberation ? "Place liberee" : "Reservation annulee");
             actualiser();
@@ -131,11 +146,24 @@ public class PanneauReservations extends JPanel {
 
         modeleHistorique.setRowCount(0);
         List<HistoryEntry> h = d.historique();
-        for (int i = h.size() - 1; i >= 0; i--) { // le plus recent en haut
+        String choix = (String) choixHistorique.getSelectedItem();
+        // le plus recent en haut
+        for (int i = h.size() - 1; i >= 0 && modeleHistorique.getRowCount() < LIGNES_MAX; i--) {
             HistoryEntry e = h.get(i);
+            if (!choix.equals("TOUT") && !choix.equals(categorie(e))) {
+                continue;
+            }
             modeleHistorique.addRow(new Object[] {
                     e.date().withNano(0).toString().replace('T', ' '),
                     e.parkingId(), e.type(), e.description()});
+        }
+    }
+
+    private static String categorie(HistoryEntry e) {
+        switch (e.type()) {
+            case "RESERVATION": case "ANNULATION": case "PLACE_LIBEREE": return "RESERVATIONS";
+            case "ENTREE": case "SORTIE": return "MOUVEMENTS";
+            default: return "EVENEMENTS"; // COMPLET, LIBERATION, ANOMALIE, ALERTE, REPRISE
         }
     }
 

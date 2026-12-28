@@ -19,7 +19,6 @@ import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 
 import common.AdminService;
-import java.nio.channels.InterruptedByTimeoutException;
 
 // onglet statistiques (C) : taux d'occupation actualises + export csv
 public class PanneauStatistiques extends JPanel implements Runnable {

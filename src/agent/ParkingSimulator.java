@@ -17,6 +17,9 @@ public class ParkingSimulator implements Runnable {
     private final BlockingQueue<TcpEventMessage> evenements;
     private final Random random = new Random();
     private int occupiedPlaces;
+    // cumules depuis le demarrage : le serveur en deduit les mouvements, meme si un paquet UDP se perd
+    private int entrees = 0;
+    private int sorties = 0;
 
     public ParkingSimulator(String parkingId, String localisation, int totalPlaces, int intervalleMs,
                             BlockingQueue<TcpEventMessage> evenements) {
@@ -33,13 +36,15 @@ public class ParkingSimulator implements Runnable {
 
     // etat actuel lu par le thread d'envoi
     public synchronized ParkingState getEtat() {
-        return new ParkingState(parkingId, localisation, totalPlaces, occupiedPlaces, LocalDateTime.now());
+        return new ParkingState(parkingId, localisation, totalPlaces, occupiedPlaces,
+                entrees, sorties, LocalDateTime.now());
     }
 
     private synchronized void changerOccupation() {
         boolean entree = random.nextInt(100) < 55;
         if (entree && occupiedPlaces < totalPlaces) {
             occupiedPlaces++;
+            entrees++;
             if (occupiedPlaces == totalPlaces) {
                 signalerComplet();
             }
@@ -48,6 +53,7 @@ public class ParkingSimulator implements Runnable {
                 signaler("LIBERATION", "Une place s'est liberee");
             }
             occupiedPlaces--;
+            sorties++;
         }
 
         // evenement rare : capteur defaillant

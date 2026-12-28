@@ -8,8 +8,6 @@ import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 
-import agent.ParkingSimulator;
-
 // envoi périodique de l etat du parking au serveur, en UDP 
 //
 public class UdpSender implements Runnable {
@@ -38,6 +36,8 @@ public class UdpSender implements Runnable {
                 + "\"totalPlaces\":" + e.getTotalPlaces() + ","
                 + "\"occupiedPlaces\":" + e.getOccupiedPlaces() + ","
                 + "\"availablePlaces\":" + e.getAvailablePlaces() + ","
+                + "\"entrees\":" + e.getEntrees() + ","
+                + "\"sorties\":" + e.getSorties() + ","
                 + "\"timestamp\":\"" + DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(e.getDernierMessage().withNano(0))
                 + "\"}";
     }

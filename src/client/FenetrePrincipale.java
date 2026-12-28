@@ -29,7 +29,7 @@ public class FenetrePrincipale extends JFrame{
         	ReservationService reservations = (ReservationService) LocateRegistry.getRegistry("localhost", 1099).lookup("ReservationService");
         	onglets.addTab("Reservations", new PanneauReservations(reservations, parkings, utilisateur, role));
         } catch(Exception e) {
-        	onglets.addTab("Reservations", new JLabel("Service de reservation injoingnable", SwingConstants.CENTER));
+        	onglets.addTab("Reservations", new JLabel("Service de reservation injoignable", SwingConstants.CENTER));
         }
         
         //Partie C : admin seulement

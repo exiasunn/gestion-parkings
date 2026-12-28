@@ -1,6 +1,8 @@
 package client;
 
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -11,6 +13,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
@@ -27,7 +30,7 @@ public class FenetreConnexion extends JFrame{
     private final ParkingService parkings; // transmis a la fenetre principale
     private final JTextField champUtilisateur = new JTextField(15);
     private final JPasswordField champMotDePasse = new JPasswordField(15);
-    private final JLabel message = new JLabel (" ");
+    private final JLabel message = new JLabel(" ", SwingConstants.CENTER);
 
      public FenetreConnexion(AdminService admin, ParkingService parkings) {
         super("Connexion");
@@ -48,6 +51,7 @@ public class FenetreConnexion extends JFrame{
         // bouton seul dans un JPanel (FlowLayout) : il garde sa taille naturelle
         JButton boutonConnexion = new JButton("Se connecter");
         boutonConnexion.addActionListener(e -> seConnecter()); // au clic : seConnecter()
+        getRootPane().setDefaultButton(boutonConnexion); // la touche Entree valide
         JPanel panneauBouton = new JPanel();
         panneauBouton.add(boutonConnexion);
 
@@ -60,10 +64,15 @@ public class FenetreConnexion extends JFrame{
         bas.add(panneauBouton, BorderLayout.CENTER);
         bas.add(message, BorderLayout.SOUTH);
         contenu.add(bas, BorderLayout.SOUTH);
-        add(contenu);
+
+        // GridBagLayout : le bloc reste centre, a sa taille naturelle, meme si la fenetre est agrandie
+        JPanel fond = new JPanel(new GridBagLayout());
+        fond.add(contenu);
+        add(fond);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         pack();                      // taille adaptee au contenu
+        setMinimumSize(getSize());
         setLocationRelativeTo(null); // fenetre centree
     }
 
@@ -83,8 +92,17 @@ public class FenetreConnexion extends JFrame{
         }
     }
 
-    // temporaire
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
+        System.setProperty("awt.useSystemAAFontSettings", "on"); // texte lisse, a regler avant d'utiliser Swing
+        try {
+            demarrer();
+        } catch (RemoteException | NotBoundException e) {
+            JOptionPane.showMessageDialog(null, "Serveur injoignable : demarrez d'abord server.ServerMain",
+                    "Connexion", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private static void demarrer() throws RemoteException, NotBoundException {
         Registry registry = LocateRegistry.getRegistry("localhost", 1099);
         AdminService admin = (AdminService) registry.lookup("AdminService");
         ParkingService parkings = (ParkingService) registry.lookup("ParkingService");

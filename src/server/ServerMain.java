@@ -16,7 +16,8 @@ public class ServerMain {
         // Partie C : thread de surveillance, AdminService
         int delai = config.getInt("inactivite.delai", 10); // valeure de config/server.properties
         int seuil = config.getInt("alerte.seuil", 90);
-        Surveillance surveillance = new Surveillance(registry, delai, seuil);
+        int repetition = config.getInt("alerte.repetition", 60);
+        Surveillance surveillance = new Surveillance(registry, delai, seuil, repetition, historique);
         Thread surveillanceThread = new Thread(surveillance, "surveillance");
         surveillanceThread.setDaemon(true);
         surveillanceThread.start();
@@ -30,7 +31,7 @@ public class ServerMain {
         
         //Partie A: recepteur UDP
         int udpPort = config.getInt("udp.port", 9876);
-        Thread udpThread = new Thread(new UdpReceiver(udpPort, registry), "udp-receiver");
+        Thread udpThread = new Thread(new UdpReceiver(udpPort, registry, historique), "udp-receiver");
         udpThread.setDaemon(true);
         udpThread.start();
 
