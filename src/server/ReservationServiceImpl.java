@@ -51,6 +51,13 @@ public class ReservationServiceImpl extends UnicastRemoteObject implements Reser
 			if (numeroPlace < 1 || numeroPlace > etat.getTotalPlaces()) {
 				return null; //Place inexistante
 			}
+			
+			//disponibilité: agent actif et encore des places libres non réservées
+			long dejaReservees = reservationsParPlace.values().stream().filter(x -> x.parkingId().equals(parkingId)).count();
+			if (!etat.isActif() || dejaReservees >= etat.getAvailablePlaces()) {
+				return null;
+			}
+			
 			int id = nextId.getAndIncrement();
 			Reservation r = new Reservation(id, parkingId, numeroPlace, utilisateur);
 			reservationsParPlace.put(cle,r);
@@ -78,9 +85,9 @@ public class ReservationServiceImpl extends UnicastRemoteObject implements Reser
 	public boolean liberer(String parkingId, int numeroPlace) throws RemoteException {
 		String cle = parkingId + "-" + numeroPlace;
 		synchronized (reservationsParPlace) {
-			Reservation r = reservationsParId.remove(cle);
+			Reservation r = reservationsParPlace.remove(cle);
 			if (r==null) return false;
-			reservationsParPlace.remove(r.id());
+			reservationsParId.remove(r.id());
 			historique.ajouter(parkingId, "LIBERATION", "Place " + numeroPlace + " liberée");
 			return true;
 		}

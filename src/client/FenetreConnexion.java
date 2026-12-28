@@ -75,7 +75,7 @@ public class FenetreConnexion extends JFrame{
             if (role == null) {
                 message.setText("Identifiants incorrects");
             } else {
-                new FenetrePrincipale(admin, parkings, role).setVisible(true);
+                new FenetrePrincipale(admin, parkings, role, utilisateur).setVisible(true);
                 dispose();
             }
         } catch(RemoteException e) {
