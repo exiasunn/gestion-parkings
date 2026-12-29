@@ -6,11 +6,10 @@ Projet de multi-threading et programmation réseaux. Sujet : [docs/sujet.pdf](do
 
 | Document | Contenu |
 | --- | --- |
-| [Rapport technique](docs/rapport.pdf) | Architecture, diagrammes UML, protocoles, threads |
 | [Guide](docs/guide.md) | Installation, configuration, utilisation, problèmes fréquents |
 | [Scénarios de tests](docs/tests.md) | 14 scénarios et leurs résultats |
 | [Démo](docs/demo.md) | Déroulé de la démonstration |
-| [Présentation](docs/presentation.html) | Diapositives, à ouvrir dans un navigateur |
+| [Vidéo de démo](docs/demo.mp4) | L'application en 49 secondes |
 
 ## Architecture
 
@@ -28,8 +27,6 @@ Agents (1 par parking) --UDP : états / TCP : événements--> Serveur <--RMI--> 
 Communs aux trois : les autres classes de `src/common`, `config` (configuration) et `docs` (sujet, rôles, documentation).
 
 Détail des rôles : [docs/roles.md](docs/roles.md)
-
-**Prévenir les autres avant de modifier `src/common` ou `ParkingRegistry`.**
 
 ## Installation
 

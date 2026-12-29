@@ -11,7 +11,6 @@ import common.ReservationService;
 public class TestConcurrence {
 
 	public static void main(String[] args) throws Exception, RemoteException, NotBoundException {
-		// TODO Auto-generated method stub
 		// TEST deux threads tentent de réserver la même place simultanément
     	Registry registry = LocateRegistry.getRegistry("localhost", 1099);
     	ReservationService service = (ReservationService) registry.lookup("ReservationService");
